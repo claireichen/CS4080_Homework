@@ -1,0 +1,31 @@
+fun add(a, b) {
+  return a + b;
+}
+
+print add(20, 22);
+
+fun makeCounter(start) {
+  var value = start;
+
+  fun count() {
+    value = value + 1;
+    return value;
+  }
+
+  return count;
+}
+
+var counter = makeCounter(10);
+print counter();
+print counter();
+
+fun makePlainFunction() {
+  fun twice(value) {
+    return value * 2;
+  }
+
+  return twice;
+}
+
+var twice = makePlainFunction();
+print twice(6);

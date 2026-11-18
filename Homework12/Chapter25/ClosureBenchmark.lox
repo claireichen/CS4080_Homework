@@ -1,0 +1,18 @@
+var sum = 0;
+var i = 0;
+
+while (i < 500000) {
+  fun outer(a, b, c) {
+    fun inner() {
+      return a + b + c;
+    }
+
+    return inner;
+  }
+
+  var closure = outer(i, i, i);
+  sum = sum + closure();
+  i = i + 1;
+}
+
+print sum;
