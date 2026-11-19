@@ -1,0 +1,27 @@
+fun vector(x, y) {
+  fun object(message) {
+    fun add(other) {
+      return vector(x + other("x"), y + other("y"));
+    }
+
+    if (message == "x") return x;
+    if (message == "y") return y;
+    if (message == "add") return add;
+
+    print "Unknown vector message.";
+    return nil;
+  }
+
+  return object;
+}
+
+var first = vector(1, 2);
+var second = vector(3, 4);
+var sum = first("add")(second);
+
+print first("x");
+print first("y");
+print second("x");
+print second("y");
+print sum("x");
+print sum("y");
