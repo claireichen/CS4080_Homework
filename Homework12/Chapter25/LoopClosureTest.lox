@@ -1,0 +1,29 @@
+var first;
+var second;
+var third;
+
+for (var i = 0; i < 3; i = i + 1) {
+  fun capture() {
+    return i;
+  }
+
+  if (i == 0) {
+    first = capture;
+  } else if (i == 1) {
+    second = capture;
+  } else {
+    third = capture;
+  }
+}
+
+print first();
+print second();
+print third();
+
+var iterations = 0;
+for (var i = 0; i < 5;) {
+  iterations = iterations + 1;
+  i = i + 1;
+}
+
+print iterations;
