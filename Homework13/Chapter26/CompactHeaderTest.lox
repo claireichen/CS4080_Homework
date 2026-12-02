@@ -1,0 +1,22 @@
+fun makeAdder(amount) {
+  fun add(value) {
+    return amount + value;
+  }
+
+  return add;
+}
+
+var addFive = makeAdder(5);
+print addFive(37);
+
+var total = 0;
+for (var i = 0; i < 2000; i = i + 1) {
+  fun capture() {
+    return i;
+  }
+
+  total = total + capture();
+  var temporary = "garbage" + " object";
+}
+
+print total;

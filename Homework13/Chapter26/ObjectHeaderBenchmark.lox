@@ -1,0 +1,12 @@
+fun increment(value) {
+  return value + 1;
+}
+
+var total = 0;
+var i = 0;
+while (i < 20000000) {
+  total = increment(total);
+  i = i + 1;
+}
+
+print total;
