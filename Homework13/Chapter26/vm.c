@@ -59,6 +59,11 @@ void initVM() {
   vm.bytesAllocated = 0;
   vm.nextGC = 1024 * 1024;
   vm.markValue = true;
+  vm.collectionCount = 0;
+  vm.referenceCollections = 0;
+  vm.fullCollections = 0;
+  vm.referenceFreed = 0;
+  vm.sweepFreed = 0;
 
   vm.grayCount = 0;
   vm.grayCapacity = 0;

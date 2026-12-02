@@ -6,5 +6,7 @@
 
 ObjFunction* compile(const char* source);
 void markCompilerRoots();
+void visitCompilerRoots(void (*visit)(Obj* object, void* context),
+                        void* context);
 
 #endif

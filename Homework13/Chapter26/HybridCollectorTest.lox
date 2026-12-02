@@ -1,0 +1,22 @@
+fun makeCycle() {
+  var self;
+
+  fun closure() {
+    return self;
+  }
+
+  self = closure;
+}
+
+var total = 0;
+for (var i = 0; i < 2000; i = i + 1) {
+  fun addOne() {
+    return i + 1;
+  }
+
+  total = total + addOne();
+  makeCycle();
+  var temporary = "reference" + " counted";
+}
+
+print total;

@@ -778,3 +778,11 @@ void markCompilerRoots() {
     compiler = compiler->enclosing;
   }
 }
+void visitCompilerRoots(void (*visit)(Obj* object, void* context),
+                        void* context) {
+  Compiler* compiler = current;
+  while (compiler != NULL) {
+    visit((Obj*)compiler->function, context);
+    compiler = compiler->enclosing;
+  }
+}

@@ -27,6 +27,11 @@ typedef struct {
   size_t bytesAllocated;
   size_t nextGC;
   bool markValue;
+  size_t collectionCount;
+  size_t referenceCollections;
+  size_t fullCollections;
+  size_t referenceFreed;
+  size_t sweepFreed;
 
   Obj* objects;
   int grayCount;

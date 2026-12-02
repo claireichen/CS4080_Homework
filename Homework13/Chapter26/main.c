@@ -84,6 +84,18 @@ static void runMarkEpochBenchmark(void) {
 #endif
   printf("elapsed: %.6f seconds\n", elapsed);
 }
+static void printGCStats(void) {
+#ifdef MARK_SWEEP_ONLY
+  printf("collector: mark-sweep\n");
+#else
+  printf("collector: hybrid reference counting + mark-sweep\n");
+#endif
+  printf("collection requests: %zu\n", vm.collectionCount);
+  printf("reference-counting passes: %zu\n", vm.referenceCollections);
+  printf("full mark-sweep passes: %zu\n", vm.fullCollections);
+  printf("objects freed by reference counting: %zu\n", vm.referenceFreed);
+  printf("objects freed by mark-sweep: %zu\n", vm.sweepFreed);
+}
 
 int main(int argc, const char* argv[]) {
   initVM();
@@ -96,9 +108,13 @@ int main(int argc, const char* argv[]) {
     runMarkEpochBenchmark();
   } else if (argc == 2) {
     runFile(argv[1]);
+  } else if (argc == 3 && strcmp(argv[1], "--gc-stats") == 0) {
+    runFile(argv[2]);
+    printGCStats();
   } else {
     fprintf(stderr,
-        "Usage: clox [path | --object-header-info | --mark-epoch-benchmark]\n");
+        "Usage: clox [path | --gc-stats path | --object-header-info | "
+        "--mark-epoch-benchmark]\n");
     exit(64);
   }
 
