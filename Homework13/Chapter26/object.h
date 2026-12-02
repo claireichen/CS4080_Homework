@@ -74,13 +74,15 @@ static inline void setObjNext(Obj* object, Obj* next) {
 #endif
 }
 
-static inline void initObjHeader(Obj* object, ObjType type, Obj* next) {
+static inline void initObjHeader(Obj* object, ObjType type, bool mark,
+                                 Obj* next) {
 #ifdef UNPACKED_OBJ_HEADER
   object->type = type;
-  object->isMarked = false;
+  object->isMarked = mark;
   object->next = next;
 #else
   object->header = ((uintptr_t)type << OBJ_TYPE_SHIFT) |
+      (mark ? OBJ_MARK_MASK : 0) |
       ((uintptr_t)next & OBJ_NEXT_MASK);
 #endif
 }

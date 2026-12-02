@@ -12,7 +12,11 @@
 
 static Obj* allocateObject(size_t size, ObjType type) {
   Obj* object = (Obj*)reallocate(NULL, 0, size);
-  initObjHeader(object, type, vm.objects);
+#ifdef CLEAR_MARKS_AFTER_SWEEP
+  initObjHeader(object, type, false, vm.objects);
+#else
+  initObjHeader(object, type, !vm.markValue, vm.objects);
+#endif
   vm.objects = object;
 
 #ifdef DEBUG_LOG_GC

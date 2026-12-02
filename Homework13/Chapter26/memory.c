@@ -32,9 +32,16 @@ void* reallocate(void* previous, size_t oldSize, size_t newSize) {
 
   return realloc(previous, newSize);
 }
+bool isObjectMarked(const Obj* object) {
+#ifdef CLEAR_MARKS_AFTER_SWEEP
+  return objIsMarked(object);
+#else
+  return objIsMarked(object) == vm.markValue;
+#endif
+}
 void markObject(Obj* object) {
   if (object == NULL) return;
-  if (objIsMarked(object)) return;
+  if (isObjectMarked(object)) return;
 
 #ifdef DEBUG_LOG_GC
   printf("%p mark ", (void*)object);
@@ -42,7 +49,11 @@ void markObject(Obj* object) {
   printf("\n");
 #endif
 
+#ifdef CLEAR_MARKS_AFTER_SWEEP
   setObjMarked(object, true);
+#else
+  setObjMarked(object, vm.markValue);
+#endif
 
   if (vm.grayCapacity < vm.grayCount + 1) {
     vm.grayCapacity = GROW_CAPACITY(vm.grayCapacity);
@@ -158,8 +169,10 @@ static void sweep() {
   Obj* previous = NULL;
   Obj* object = vm.objects;
   while (object != NULL) {
-    if (objIsMarked(object)) {
+    if (isObjectMarked(object)) {
+#ifdef CLEAR_MARKS_AFTER_SWEEP
       setObjMarked(object, false);
+#endif
       previous = object;
       object = objNext(object);
     } else {
@@ -188,6 +201,9 @@ void collectGarbage() {
   sweep();
 
   vm.nextGC = vm.bytesAllocated * GC_HEAP_GROW_FACTOR;
+#ifndef CLEAR_MARKS_AFTER_SWEEP
+  vm.markValue = !vm.markValue;
+#endif
 
 #ifdef DEBUG_LOG_GC
   printf("-- gc end\n");

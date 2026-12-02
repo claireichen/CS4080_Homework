@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "common.h"
 #include "chunk.h"
 #include "debug.h"
+#include "memory.h"
 #include "object.h"
 #include "vm.h"
 
@@ -57,6 +59,31 @@ static void runFile(const char* path) {
   if (result == INTERPRET_COMPILE_ERROR) exit(65);
   if (result == INTERPRET_RUNTIME_ERROR) exit(70);
 }
+static void runMarkEpochBenchmark(void) {
+  const int liveObjectCount = 10000;
+  const int collectionCount = 5000;
+  char name[32];
+
+  for (int i = 0; i < liveObjectCount; i++) {
+    int length = snprintf(name, sizeof(name), "live-object-%d", i);
+    push(OBJ_VAL(copyString(name, length)));
+  }
+
+  clock_t start = clock();
+  for (int i = 0; i < collectionCount; i++) {
+    collectGarbage();
+  }
+  double elapsed = (double)(clock() - start) / CLOCKS_PER_SEC;
+
+  printf("live objects: %d\n", liveObjectCount);
+  printf("collections: %d\n", collectionCount);
+#ifdef CLEAR_MARKS_AFTER_SWEEP
+  printf("mark reset strategy: clear each live object\n");
+#else
+  printf("mark reset strategy: flip mark epoch\n");
+#endif
+  printf("elapsed: %.6f seconds\n", elapsed);
+}
 
 int main(int argc, const char* argv[]) {
   initVM();
@@ -65,10 +92,13 @@ int main(int argc, const char* argv[]) {
     repl();
   } else if (argc == 2 && strcmp(argv[1], "--object-header-info") == 0) {
     printObjectHeaderInfo();
+  } else if (argc == 2 && strcmp(argv[1], "--mark-epoch-benchmark") == 0) {
+    runMarkEpochBenchmark();
   } else if (argc == 2) {
     runFile(argv[1]);
   } else {
-    fprintf(stderr, "Usage: clox [path | --object-header-info]\n");
+    fprintf(stderr,
+        "Usage: clox [path | --object-header-info | --mark-epoch-benchmark]\n");
     exit(64);
   }
 
